@@ -4,37 +4,39 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableCors();
 
   const config = new DocumentBuilder()
-    .setTitle('Backend Labs API')
-    .setDescription('API с авторизацией через Keycloak OAuth 2.0')
+    .setTitle('Products API')
+    .setDescription('Lab 5 - Keycloak Auth')
     .setVersion('1.0')
+    .addBearerAuth()
     .addOAuth2({
       type: 'oauth2',
       flows: {
-        authorizationCode: {
-          authorizationUrl: 'http://localhost:8080/realms/Vlad/protocol/openid-connect/auth',
-          tokenUrl: 'http://localhost:8080/realms/Vlad/protocol/openid-connect/token',
-          scopes: { openid: 'OpenID', profile: 'Profile', email: 'Email' },
-        },
-        password: {
-          tokenUrl: 'http://localhost:8080/realms/Vlad/protocol/openid-connect/token',
-          scopes: { openid: 'OpenID' },
-        },
         clientCredentials: {
-          tokenUrl: 'http://localhost:8080/realms/Vlad/protocol/openid-connect/token',
-          scopes: { openid: 'OpenID' },
+          tokenUrl: 'http://localhost:8080/realms/Demo-Realm/protocol/openid-connect/token',
+          scopes: { openid: 'openid', profile: 'profile' },
         },
-        implicit: {
-          authorizationUrl: 'http://localhost:8080/realms/Vlad/protocol/openid-connect/auth',
-          scopes: { openid: 'OpenID' },
+        authorizationCode: {
+          authorizationUrl: 'http://localhost:8080/realms/Demo-Realm/protocol/openid-connect/auth',
+          tokenUrl: 'http://localhost:8080/realms/Demo-Realm/protocol/openid-connect/token',
+          scopes: { openid: 'openid', profile: 'profile', email: 'email' },
         },
       },
     })
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('api', app, document, {
+    swaggerOptions: {
+      oauth: {
+        clientId: 'products-app',
+        clientSecret: 'QmgDJ9xkiUKy4SkHwStRjQfJHxxBlWv7',
+        usePkceWithAuthorizationCodeGrant: true,
+      },
+    },
+  });
 
   await app.listen(3000);
 }
