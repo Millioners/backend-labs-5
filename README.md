@@ -1,30 +1,26 @@
-# Лабораторна робота №2
-## Створення RestFull API за допомогою NestJS
-
-**Виконав:** Фесенко Владислав Юрійович
-**Група:** 6.1213-2пі
-### Мета
-Опанування основних концепцій та паттернів розробки вебдодатків на прикладі фреймворку NestJS.
-
-### Технології
-- NestJS + TypeScript
-- TypeORM + PostgreSQL
-- nestjs-paginate - пагінація
-- class-validator - валідація
-- @nestjs/swagger - документація OpenAPI
-- Docker + Docker Compose
-- @faker-js/faker - сидер для тестових даних
-
-### Сутності
-**Category** - id, name, description, image, created_at, updated_at
-**Product** - id, name, description, price, image, category_id, created_at, updated_at
-
-Зв'язок: `Category 1:N Product`
-
-### Як запустити проєкт
-
-```bash
-npm install
+# Lab 5 - Keycloak Auth
+## Фесенко Владислав Юрійович
+## Група:6.1213-2пі
+## Запуск
 docker compose up -d
 npm run start:dev
-npm run seed
+Swagger: http://localhost:3000/api
+
+## Keycloak
+Realm: Demo-Realm
+Client: products-app
+URL: http://localhost:8080
+
+## Роли
+- ProductsApiViewer - GET /products, GET /categories
+- ProductsApiWriter - POST / PUT / DELETE
+
+## Пользователи
+- viewer / 12345 - только Viewer
+- writer / 12345 - только Writer
+
+## Тестирование
+- Без токена -> 401
+- viewer GET -> 200, POST -> 403
+- writer POST -> 201
+- client_credentials GET -> 200
